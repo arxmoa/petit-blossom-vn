@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Petit Blossom — SD 미소녀 비주얼 노벨</title>
+  <title>Petit Blossom — 최신 애니메이션풍 2.5D 비주얼 노벨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -11,27 +11,35 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Layered Visual Novel Stage (always mounted for seamless visual continuity) -->
-    <main id="stage" class="vn-stage" aria-label="비주얼 노벨 스테이지">
-      <!-- Layer 1: Background Scene -->
-      <div id="stage-bg-layer" class="stage-layer stage-bg-layer" data-parallax="0.35">
-        <div id="bg-slot-a" class="bg-slot is-active"></div>
-        <div id="bg-slot-b" class="bg-slot"></div>
+    <!-- 5-Layer Cinematic 2.5D Hybrid Visual Novel Stage -->
+    <main id="stage" class="vn-stage" aria-label="2.5D 비주얼 노벨 스테이지">
+      <div id="camera-rig" class="camera-rig">
+        <!-- Layer 1: bg-far (Background Scene with Crossfade & Rack-Focus Blur) -->
+        <div id="stage-bg-layer" class="stage-layer layer-bg-far">
+          <div id="bg-slot-a" class="bg-slot is-active"></div>
+          <div id="bg-slot-b" class="bg-slot"></div>
+        </div>
+
+        <!-- Layer 2: lighting-mid (Anime God-rays, Time-of-Day Gradient & Soft Bloom) -->
+        <div id="stage-lighting-layer" class="stage-layer layer-lighting-mid" aria-hidden="true">
+          <div id="stage-godray" class="stage-godray"></div>
+          <div id="stage-bloom" class="stage-bloom"></div>
+        </div>
+
+        <!-- Layer 3: character-stage (SD Heroines with Synced Anime Lighting & Rim-Light) -->
+        <div id="stage-character-layer" class="stage-layer layer-character-stage"></div>
+
+        <!-- Layer 4: fx-overlay (Independent Emotion FX Overlays for Raster & SVG) -->
+        <div id="stage-fx-layer" class="stage-layer layer-fx-overlay" aria-hidden="true"></div>
+
+        <!-- Layer 5: fg-atmosphere (Foreground Bokeh/Petal Canvas 2D + Cinematic Vignette) -->
+        <div id="stage-fg-layer" class="stage-layer layer-fg-atmosphere" aria-hidden="true">
+          <canvas id="fg-particles-canvas" class="fg-particles-canvas"></canvas>
+          <div id="stage-vignette" class="stage-vignette"></div>
+        </div>
       </div>
 
-      <!-- Layer 2: Atmosphere, Lighting, Vignette & Ambient Particles -->
-      <div id="stage-atmosphere" class="stage-layer stage-atmosphere" data-parallax="0.55">
-        <div id="stage-lighting" class="stage-lighting"></div>
-        <div id="stage-particles" class="stage-particles" aria-hidden="true"></div>
-        <div class="stage-vignette"></div>
-      </div>
-
-      <!-- Layer 3: SD Heroine Character Stage -->
-      <div id="stage-character-layer" class="stage-layer stage-character-layer" data-parallax="1.0">
-        <!-- Dynamically populated character slots -->
-      </div>
-
-      <!-- Layer 4: Ending CG Showcase Layer (shown on endings) -->
+      <!-- Ending CG Showcase Layer (shown on endings) -->
       <div id="stage-cg-layer" class="stage-layer stage-cg-layer is-hidden"></div>
     </main>
 
@@ -39,10 +47,10 @@
     <section id="screen-title" class="screen-overlay screen-title">
       <div class="title-layout">
         <div class="title-hero-card">
-          <div class="title-badge">SD BISHOUJO VISUAL NOVEL</div>
+          <div class="title-badge">ANIME 2.5D HYBRID VISUAL NOVEL</div>
           <h1 class="title-logo">Petit Blossom</h1>
           <p class="title-subtitle">
-            벚꽃 흩날리는 학원의 사계절, 6명의 작은 별들과 나누는 선택지 연애 이야기
+            벚꽃 흩날리는 학원의 사계절, 6명의 작은 별들과 나누는 시네마틱 선택지 연애 이야기
           </p>
 
           <div class="title-actions">
@@ -57,7 +65,7 @@
             </button>
             <div class="title-sub-actions">
               <button id="btn-title-gallery" class="btn btn-glass" type="button">
-                <span>🖼 갤러리</span>
+                <span>🖼 2.5D 갤러리</span>
                 <small id="title-gallery-count" class="pill-count">0%</small>
               </button>
               <button id="btn-title-cast" class="btn btn-glass" type="button">
@@ -102,10 +110,11 @@
       <!-- Choice Container -->
       <div id="choice-container" class="choice-container is-hidden" role="group" aria-label="선택지"></div>
 
-      <!-- Dialogue Box -->
+      <!-- Dialogue Box with Airy Anime Bottom Gradient -->
       <div id="dialogue-wrapper" class="dialogue-wrapper">
         <div id="speaker-row" class="speaker-row is-hidden">
           <div id="speaker-badge" class="speaker-badge">
+            <span class="speaker-accent-bar" aria-hidden="true"></span>
             <span id="speaker-name" class="speaker-name"></span>
             <span id="speaker-role" class="speaker-role"></span>
           </div>
@@ -142,16 +151,16 @@
       </div>
     </section>
 
-    <!-- Screen 4: Gallery Modal / View -->
+    <!-- Screen 4: Gallery Modal / 2.5D Director Studio -->
     <section id="screen-gallery" class="screen-overlay screen-gallery is-hidden" aria-label="일러스트 및 엔딩 갤러리">
       <div class="gallery-shell">
         <header class="gallery-header">
           <div>
-            <h2 class="gallery-title">일러스트 &amp; 엔딩 갤러리</h2>
+            <h2 class="gallery-title">2.5D 일러스트 &amp; 엔딩 갤러리</h2>
             <p id="gallery-progress" class="gallery-progress"></p>
           </div>
           <div class="gallery-tabs" role="tablist">
-            <button class="gallery-tab is-active" data-tab="heroines" type="button">SD 히로인 표정</button>
+            <button class="gallery-tab is-active" data-tab="heroines" type="button">2.5D 디렉터 스튜디오</button>
             <button class="gallery-tab" data-tab="scenes" type="button">배경 씬</button>
             <button class="gallery-tab" data-tab="endings" type="button">엔딩 CG</button>
           </div>

@@ -1,18 +1,13 @@
 export const STORY_START_NODE = 'pro_1';
 
+export const EMOTION_FX_TYPES = ['none', 'hearts', 'sparkles', 'blushAura', 'sweat', 'exclaim'];
+
 /**
  * Node schema:
- * - id: unique node ID
- * - chapter: chapter label shown in HUD
- * - time: time-of-day label
- * - scene: key in SCENES
- * - characters: [{ id, expression, position: 'left'|'center'|'right', focus?: boolean, bounce?: boolean }]
- * - speaker: heroine id | 'narrator' | 'player'
- * - text: dialogue string
- * - choices?: [{ label, tag?, accent?, affection?: { [heroineId]: number }, next }]
- * - next?: next node ID
- * - endingRoute?: true (triggers dynamic ending evaluation)
- * - forceEnding?: ending ID
+ * - id, chapter, time, scene, characters, speaker, text
+ * - camera?: { zoom?: number, panX?: number, panY?: number, bgBlur?: number, shake?: boolean }
+ * - fx?: { type: 'hearts'|'sparkles'|'blushAura'|'sweat'|'exclaim', position?: 'left'|'center'|'right' }
+ * - choices?, next?, endingRoute?, forceEnding?
  */
 export const STORY_NODES = {
   // =========================================================================
@@ -23,6 +18,7 @@ export const STORY_NODES = {
     chapter: 'PROLOGUE',
     time: '아침',
     scene: 'campus_gate',
+    camera: { zoom: 1.03, panX: 0, panY: 0, bgBlur: 0 },
     characters: [],
     speaker: 'narrator',
     text: '연분홍 벚꽃잎이 햇살을 머금고 흩날리는 봄날 아침.\n새 학기와 학원제 준비가 겹친 오늘은, 유난히 설레는 바람이 불어오고 있었다.',
@@ -33,6 +29,8 @@ export const STORY_NODES = {
     chapter: 'PROLOGUE',
     time: '아침',
     scene: 'campus_gate',
+    camera: { zoom: 1.08, panX: 0, panY: 2, bgBlur: 2 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'hana', expression: 'excited', position: 'center', focus: true, bounce: true }
     ],
@@ -45,6 +43,8 @@ export const STORY_NODES = {
     chapter: 'PROLOGUE',
     time: '아침',
     scene: 'campus_gate',
+    camera: { zoom: 1.0, panX: 0, panY: 0, bgBlur: 1 },
+    fx: { type: 'exclaim', position: 'right' },
     characters: [
       { id: 'hana', expression: 'smile', position: 'left', focus: false },
       { id: 'yuzu', expression: 'excited', position: 'right', focus: true, bounce: true }
@@ -58,6 +58,8 @@ export const STORY_NODES = {
     chapter: 'PROLOGUE',
     time: '아침',
     scene: 'campus_gate',
+    camera: { zoom: 1.04, panX: -1.5, panY: 1, bgBlur: 2 },
+    fx: { type: 'blushAura', position: 'left' },
     characters: [
       { id: 'hana', expression: 'blush', position: 'left', focus: true },
       { id: 'yuzu', expression: 'smile', position: 'right', focus: false }
@@ -97,6 +99,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'campus_gate',
+    camera: { zoom: 1.1, panX: 0, panY: 2, bgBlur: 2.5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'hana', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -109,6 +113,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'campus_gate',
+    camera: { zoom: 1.16, panX: 0, panY: 3, bgBlur: 3.5 },
+    fx: { type: 'blushAura', position: 'center' },
     characters: [
       { id: 'hana', expression: 'shy', position: 'center', focus: true }
     ],
@@ -136,6 +142,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'campus_gate',
+    camera: { zoom: 1.2, panX: 0, panY: 4, bgBlur: 4, shake: true },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'hana', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -148,6 +156,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'campus_gate',
+    camera: { zoom: 1.08, panX: 0, panY: 2, bgBlur: 2 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'hana', expression: 'smile', position: 'center', focus: true }
     ],
@@ -161,6 +171,7 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'library_window',
+    camera: { zoom: 1.06, panX: 0, panY: 1, bgBlur: 1.5 },
     characters: [
       { id: 'sera', expression: 'neutral', position: 'center', focus: true }
     ],
@@ -173,6 +184,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'library_window',
+    camera: { zoom: 1.14, panX: 0, panY: 3, bgBlur: 3 },
+    fx: { type: 'blushAura', position: 'center' },
     characters: [
       { id: 'sera', expression: 'shy', position: 'center', focus: true }
     ],
@@ -200,6 +213,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'library_window',
+    camera: { zoom: 1.16, panX: 0, panY: 3, bgBlur: 3.5 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'sera', expression: 'smile', position: 'center', focus: true }
     ],
@@ -212,6 +227,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'library_window',
+    camera: { zoom: 1.18, panX: 0, panY: 3.5, bgBlur: 4 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'sera', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -225,6 +242,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'sunlit_cafe',
+    camera: { zoom: 1.08, panX: 0, panY: 2, bgBlur: 2 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'yuzu', expression: 'excited', position: 'center', focus: true, bounce: true }
     ],
@@ -237,6 +256,7 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'sunlit_cafe',
+    camera: { zoom: 1.14, panX: 0, panY: 3, bgBlur: 3 },
     characters: [
       { id: 'yuzu', expression: 'smile', position: 'center', focus: true }
     ],
@@ -264,6 +284,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'sunlit_cafe',
+    camera: { zoom: 1.18, panX: 0, panY: 3, bgBlur: 3.5 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'yuzu', expression: 'excited', position: 'center', focus: true, bounce: true }
     ],
@@ -276,6 +298,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 1',
     time: '오전',
     scene: 'sunlit_cafe',
+    camera: { zoom: 1.18, panX: 0, panY: 3.5, bgBlur: 4 },
+    fx: { type: 'sweat', position: 'center' },
     characters: [
       { id: 'yuzu', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -292,6 +316,7 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'rooftop_sunset',
+    camera: { zoom: 1.0, panX: 0, panY: 0, bgBlur: 0 },
     characters: [],
     speaker: 'narrator',
     text: '오전 수업이 끝나고 나른한 오후 햇살이 캠퍼스를 감쌌다.\n축제 준비로 저마다 바쁜 친구들이 떠올랐다. 오후에는 어디로 발걸음을 옮겨 볼까?',
@@ -325,6 +350,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'starlight_observatory',
+    camera: { zoom: 1.08, panX: 0, panY: 2, bgBlur: 1.5 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'mio', expression: 'excited', position: 'center', focus: true, bounce: true }
     ],
@@ -337,6 +364,7 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'starlight_observatory',
+    camera: { zoom: 1.14, panX: 0, panY: 3, bgBlur: 3 },
     characters: [
       { id: 'mio', expression: 'smile', position: 'center', focus: true }
     ],
@@ -364,6 +392,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'starlight_observatory',
+    camera: { zoom: 1.2, panX: 0, panY: 3.5, bgBlur: 4 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'mio', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -376,6 +406,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'starlight_observatory',
+    camera: { zoom: 1.15, panX: 0, panY: 2.5, bgBlur: 3 },
+    fx: { type: 'blushAura', position: 'center' },
     characters: [
       { id: 'mio', expression: 'shy', position: 'center', focus: true }
     ],
@@ -389,6 +421,7 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'student_council',
+    camera: { zoom: 1.06, panX: 0, panY: 1, bgBlur: 1.5 },
     characters: [
       { id: 'rin', expression: 'neutral', position: 'center', focus: true }
     ],
@@ -401,6 +434,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'student_council',
+    camera: { zoom: 1.13, panX: 0, panY: 2.5, bgBlur: 3 },
+    fx: { type: 'sweat', position: 'center' },
     characters: [
       { id: 'rin', expression: 'shy', position: 'center', focus: true }
     ],
@@ -428,6 +463,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'student_council',
+    camera: { zoom: 1.2, panX: 0, panY: 3.5, bgBlur: 4, shake: true },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'rin', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -440,6 +477,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'student_council',
+    camera: { zoom: 1.12, panX: 0, panY: 2, bgBlur: 2.5 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'rin', expression: 'smile', position: 'center', focus: true }
     ],
@@ -453,6 +492,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'botanical_garden',
+    camera: { zoom: 1.07, panX: 0, panY: 1.5, bgBlur: 1.5 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'koko', expression: 'smile', position: 'center', focus: true }
     ],
@@ -465,6 +506,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'botanical_garden',
+    camera: { zoom: 1.14, panX: 0, panY: 3, bgBlur: 3 },
+    fx: { type: 'blushAura', position: 'center' },
     characters: [
       { id: 'koko', expression: 'shy', position: 'center', focus: true }
     ],
@@ -492,6 +535,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'botanical_garden',
+    camera: { zoom: 1.19, panX: 0, panY: 3.5, bgBlur: 4 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'koko', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -504,6 +549,8 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 2',
     time: '오후',
     scene: 'botanical_garden',
+    camera: { zoom: 1.15, panX: 0, panY: 2.5, bgBlur: 3 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'koko', expression: 'excited', position: 'center', focus: true, bounce: true }
     ],
@@ -520,6 +567,7 @@ export const STORY_NODES = {
     chapter: 'CHAPTER 3',
     time: '방과 후',
     scene: 'rooftop_sunset',
+    camera: { zoom: 1.02, panX: 0, panY: 0, bgBlur: 0 },
     characters: [],
     speaker: 'narrator',
     text: '복숭아빛 노을이 학교 건물 위로 길게 내려앉는 방과 후.\n초롱불 축제가 열리기 직전, 단둘만의 특별한 데이트 시간을 보낼 수 있다. 누구와 약속을 잡을까?',
@@ -569,12 +617,12 @@ export const STORY_NODES = {
     ]
   },
 
-  // --- Date: Hana ---
   date_hana_1: {
     id: 'date_hana_1',
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'rooftop_sunset',
+    camera: { zoom: 1.12, panX: 0, panY: 2.5, bgBlur: 2.5 },
     characters: [
       { id: 'hana', expression: 'sad', position: 'center', focus: true }
     ],
@@ -602,6 +650,8 @@ export const STORY_NODES = {
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'rooftop_sunset',
+    camera: { zoom: 1.22, panX: 0, panY: 4, bgBlur: 4.5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'hana', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -610,12 +660,12 @@ export const STORY_NODES = {
     next: 'ch4_festival_1'
   },
 
-  // --- Date: Sera ---
   date_sera_1: {
     id: 'date_sera_1',
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'library_window',
+    camera: { zoom: 1.12, panX: 0, panY: 2.5, bgBlur: 2.5 },
     characters: [
       { id: 'sera', expression: 'sad', position: 'center', focus: true }
     ],
@@ -643,6 +693,8 @@ export const STORY_NODES = {
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'library_window',
+    camera: { zoom: 1.22, panX: 0, panY: 4, bgBlur: 4.5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'sera', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -651,12 +703,13 @@ export const STORY_NODES = {
     next: 'ch4_festival_1'
   },
 
-  // --- Date: Yuzu ---
   date_yuzu_1: {
     id: 'date_yuzu_1',
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'sunlit_cafe',
+    camera: { zoom: 1.12, panX: 0, panY: 2.5, bgBlur: 2.5 },
+    fx: { type: 'blushAura', position: 'center' },
     characters: [
       { id: 'yuzu', expression: 'shy', position: 'center', focus: true }
     ],
@@ -684,6 +737,8 @@ export const STORY_NODES = {
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'sunlit_cafe',
+    camera: { zoom: 1.22, panX: 0, panY: 4, bgBlur: 4.5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'yuzu', expression: 'excited', position: 'center', focus: true, bounce: true }
     ],
@@ -692,12 +747,13 @@ export const STORY_NODES = {
     next: 'ch4_festival_1'
   },
 
-  // --- Date: Mio ---
   date_mio_1: {
     id: 'date_mio_1',
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'starlight_observatory',
+    camera: { zoom: 1.12, panX: 0, panY: 2.5, bgBlur: 2.5 },
+    fx: { type: 'blushAura', position: 'center' },
     characters: [
       { id: 'mio', expression: 'shy', position: 'center', focus: true }
     ],
@@ -725,6 +781,8 @@ export const STORY_NODES = {
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'starlight_observatory',
+    camera: { zoom: 1.22, panX: 0, panY: 4, bgBlur: 4.5 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'mio', expression: 'excited', position: 'center', focus: true, bounce: true }
     ],
@@ -733,12 +791,12 @@ export const STORY_NODES = {
     next: 'ch4_festival_1'
   },
 
-  // --- Date: Rin ---
   date_rin_1: {
     id: 'date_rin_1',
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'rooftop_sunset',
+    camera: { zoom: 1.12, panX: 0, panY: 2.5, bgBlur: 2.5 },
     characters: [
       { id: 'rin', expression: 'sad', position: 'center', focus: true }
     ],
@@ -766,6 +824,8 @@ export const STORY_NODES = {
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'rooftop_sunset',
+    camera: { zoom: 1.22, panX: 0, panY: 4, bgBlur: 4.5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'rin', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -774,12 +834,13 @@ export const STORY_NODES = {
     next: 'ch4_festival_1'
   },
 
-  // --- Date: Koko ---
   date_koko_1: {
     id: 'date_koko_1',
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'botanical_garden',
+    camera: { zoom: 1.12, panX: 0, panY: 2.5, bgBlur: 2.5 },
+    fx: { type: 'blushAura', position: 'center' },
     characters: [
       { id: 'koko', expression: 'shy', position: 'center', focus: true }
     ],
@@ -807,6 +868,8 @@ export const STORY_NODES = {
     chapter: 'DATE EPISODE',
     time: '방과 후',
     scene: 'botanical_garden',
+    camera: { zoom: 1.22, panX: 0, panY: 4, bgBlur: 4.5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'koko', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -823,6 +886,8 @@ export const STORY_NODES = {
     chapter: 'FINAL CHAPTER',
     time: '밤',
     scene: 'lantern_festival',
+    camera: { zoom: 1.03, panX: 0, panY: 0, bgBlur: 1 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'hana', expression: 'smile', position: 'left', focus: true },
       { id: 'mio', expression: 'excited', position: 'right', focus: false }
@@ -836,6 +901,7 @@ export const STORY_NODES = {
     chapter: 'FINAL CHAPTER',
     time: '밤',
     scene: 'lantern_festival',
+    camera: { zoom: 1.08, panX: 0, panY: 1.5, bgBlur: 2.5 },
     characters: [
       { id: 'hana', expression: 'blush', position: 'center', focus: true }
     ],
@@ -898,6 +964,8 @@ export const STORY_NODES = {
     chapter: 'FINALE',
     time: '밤',
     scene: 'lantern_festival',
+    camera: { zoom: 1.24, panX: 0, panY: 4.5, bgBlur: 5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'hana', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -910,6 +978,8 @@ export const STORY_NODES = {
     chapter: 'FINALE',
     time: '밤',
     scene: 'lantern_festival',
+    camera: { zoom: 1.24, panX: 0, panY: 4.5, bgBlur: 5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'sera', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -922,6 +992,8 @@ export const STORY_NODES = {
     chapter: 'FINALE',
     time: '밤',
     scene: 'lantern_festival',
+    camera: { zoom: 1.24, panX: 0, panY: 4.5, bgBlur: 5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'yuzu', expression: 'excited', position: 'center', focus: true, bounce: true }
     ],
@@ -934,6 +1006,8 @@ export const STORY_NODES = {
     chapter: 'FINALE',
     time: '밤',
     scene: 'starlight_observatory',
+    camera: { zoom: 1.24, panX: 0, panY: 4.5, bgBlur: 5 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'mio', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -946,6 +1020,8 @@ export const STORY_NODES = {
     chapter: 'FINALE',
     time: '밤',
     scene: 'lantern_festival',
+    camera: { zoom: 1.24, panX: 0, panY: 4.5, bgBlur: 5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'rin', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -958,6 +1034,8 @@ export const STORY_NODES = {
     chapter: 'FINALE',
     time: '밤',
     scene: 'lantern_festival',
+    camera: { zoom: 1.24, panX: 0, panY: 4.5, bgBlur: 5 },
+    fx: { type: 'hearts', position: 'center' },
     characters: [
       { id: 'koko', expression: 'blush', position: 'center', focus: true, bounce: true }
     ],
@@ -970,6 +1048,8 @@ export const STORY_NODES = {
     chapter: 'FINALE',
     time: '밤',
     scene: 'lantern_festival',
+    camera: { zoom: 1.06, panX: 0, panY: 1, bgBlur: 2 },
+    fx: { type: 'sparkles', position: 'center' },
     characters: [
       { id: 'hana', expression: 'excited', position: 'left', focus: true },
       { id: 'yuzu', expression: 'excited', position: 'right', focus: true }
