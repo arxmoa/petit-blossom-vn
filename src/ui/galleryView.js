@@ -8,6 +8,7 @@ import {
   loadEndingVisual,
   renderVisualInto
 } from '../visual/assetLoader.js';
+import { localAssetStore } from '../visual/localAssetStore.js';
 import { buildEmotionFxMarkup } from '../visual/stageController.js';
 
 const FX_LABELS = {
@@ -20,9 +21,10 @@ const FX_LABELS = {
 };
 
 export class GalleryView {
-  constructor({ state, onClose }) {
+  constructor({ state, onClose, onPickLocalAsset }) {
     this.state = state;
     this.onClose = onClose;
+    this.onPickLocalAsset = onPickLocalAsset;
 
     this.screenEl = document.getElementById('screen-gallery');
     this.progressEl = document.getElementById('gallery-progress');
@@ -97,12 +99,10 @@ export class GalleryView {
   async renderHeroineStudio() {
     const h = HEROINES[this.selectedHeroineId] || HEROINE_LIST[0];
     const unlockedExprs = this.state.gallery.expressions[h.id] || ['neutral'];
-    if (!unlockedExprs.includes(this.selectedExpression)) {
-      this.selectedExpression = unlockedExprs[0] || 'neutral';
-    }
 
     const activeScene = SCENES[this.studioSceneId] || SCENES[h.favoriteScene] || SCENE_LIST[0];
     const preset = activeScene.lightingPreset;
+    const currentSlotKey = `char:${h.id}:${this.selectedExpression}`;
 
     this.bodyEl.innerHTML = `
       <div class="studio-layout">
@@ -135,6 +135,10 @@ export class GalleryView {
               <button id="studio-zoom-toggle" class="expr-pill ${this.studioCloseup ? 'is-active' : ''}" type="button">
                 ${this.studioCloseup ? '🔍 클로즈업 1.25x' : '🔍 기본 구도 1.0x'}
               </button>
+
+              <button id="studio-upload-char" class="expr-pill" type="button" title="선택된 표정 슬롯에 로컬 이미지 적용">
+                📂 ${h.id}_${this.selectedExpression} 넣기
+              </button>
             </div>
           </div>
         </div>
@@ -161,15 +165,16 @@ export class GalleryView {
       sidebar.appendChild(btn);
     });
 
-    // Expression Pills
+    // Expression Pills (All 6 expressions available in Director Studio for asset previewing)
     const exprPills = document.getElementById('studio-expr-pills');
     EXPRESSIONS.forEach((expr) => {
-      const unlocked = unlockedExprs.includes(expr);
+      const isStoryUnlocked = unlockedExprs.includes(expr);
+      const hasLocal = localAssetStore.has(`char:${h.id}:${expr}`);
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = `expr-pill ${expr === this.selectedExpression ? 'is-active' : ''}`;
-      pill.disabled = !unlocked;
-      pill.textContent = unlocked ? EXPRESSION_LABELS[expr] : `🔒 ${EXPRESSION_LABELS[expr]}`;
+      const badge = hasLocal ? '🖼 ' : isStoryUnlocked ? '' : '· ';
+      pill.textContent = `${badge}${EXPRESSION_LABELS[expr]}`;
       pill.addEventListener('click', () => {
         this.selectedExpression = expr;
         this.renderHeroineStudio();
@@ -211,6 +216,13 @@ export class GalleryView {
       this.renderHeroineStudio();
     });
 
+    // Director Controls: Upload image directly to current heroine+expression slot
+    document.getElementById('studio-upload-char').addEventListener('click', () => {
+      if (this.onPickLocalAsset) {
+        this.onPickLocalAsset(currentSlotKey);
+      }
+    });
+
     // Render 2.5D Studio Visuals + Lighting Sync + Emotion FX
     const backdropEl = document.getElementById('studio-backdrop');
     const lightingEl = document.getElementById('studio-lighting-overlay');
@@ -228,6 +240,7 @@ export class GalleryView {
       loadSceneVisual(activeScene.id),
       loadCharacterVisual(h.id, this.selectedExpression)
     ]);
+    charFrameEl.classList.toggle('is-placeholder-mode', charVis.type !== 'image');
     renderVisualInto(backdropEl, sceneVis, activeScene.name);
     renderVisualInto(charFrameEl, charVis, `${h.name} (${this.selectedExpression})`);
   }
@@ -237,14 +250,14 @@ export class GalleryView {
     const grid = document.getElementById('scenes-grid');
 
     for (const scene of SCENE_LIST) {
-      const unlocked = this.state.gallery.scenes.includes(scene.id);
+      const unlocked = this.state.gallery.scenes.includes(scene.id) || localAssetStore.has(`scene:${scene.id}`);
       const card = document.createElement('article');
       card.className = `cg-card ${unlocked ? 'is-unlocked' : ''}`;
       card.innerHTML = `
         <div class="cg-thumb"></div>
         <div class="cg-meta">
           <h4>${unlocked ? scene.name : '???'} <small style="color:var(--text-muted)">· ${scene.timeLabel}</small></h4>
-          <p>${unlocked ? `${scene.description} (${scene.lightingPreset.label})` : '스토리에서 해당 장소에 방문하면 해금됩니다.'}</p>
+          <p>${unlocked ? `${scene.description} (${scene.lightingPreset.label})` : '스토리에서 방문하거나 이미지를 드롭하면 해금됩니다.'}</p>
         </div>
       `;
 
@@ -267,14 +280,14 @@ export class GalleryView {
     const grid = document.getElementById('endings-grid');
 
     for (const ending of ENDING_LIST) {
-      const unlocked = this.state.gallery.endings.includes(ending.id);
+      const unlocked = this.state.gallery.endings.includes(ending.id) || localAssetStore.has(`ending:${ending.id}`);
       const card = document.createElement('article');
       card.className = `cg-card ${unlocked ? 'is-unlocked' : ''}`;
       card.innerHTML = `
         <div class="cg-thumb"></div>
         <div class="cg-meta">
           <h4 style="color:${unlocked ? ending.accent : 'var(--text-muted)'}">${unlocked ? ending.title : '???'}</h4>
-          <p>${unlocked ? ending.subtitle : `${ending.type} · 엔딩에 도달하면 CG와 명대사가 해금됩니다.`}</p>
+          <p>${unlocked ? ending.subtitle : `${ending.type} · 엔딩에 도달하거나 CG를 드롭하면 해금됩니다.`}</p>
         </div>
       `;
 

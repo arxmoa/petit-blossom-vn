@@ -29,7 +29,7 @@
         <!-- Layer 3: character-stage (SD Heroines with Synced Anime Lighting & Rim-Light) -->
         <div id="stage-character-layer" class="stage-layer layer-character-stage"></div>
 
-        <!-- Layer 4: fx-overlay (Independent Emotion FX Overlays for Raster & SVG) -->
+        <!-- Layer 4: fx-overlay (Independent Emotion FX Overlays) -->
         <div id="stage-fx-layer" class="stage-layer layer-fx-overlay" aria-hidden="true"></div>
 
         <!-- Layer 5: fg-atmosphere (Foreground Bokeh/Petal Canvas 2D + Cinematic Vignette) -->
@@ -42,6 +42,12 @@
       <!-- Ending CG Showcase Layer (shown on endings) -->
       <div id="stage-cg-layer" class="stage-layer stage-cg-layer is-hidden"></div>
     </main>
+
+    <!-- Local Test Asset Active Badge -->
+    <div id="local-asset-badge" class="local-asset-badge is-hidden">
+      <span>🖼 로컬 이미지 <strong id="local-asset-count">0</strong>개 적용 중</span>
+      <button id="btn-clear-local-assets" type="button" title="적용된 로컬 테스트 이미지 초기화">초기화</button>
+    </div>
 
     <!-- Screen 1: Title Overlay -->
     <section id="screen-title" class="screen-overlay screen-title">
@@ -72,6 +78,9 @@
                 <span>♡ 히로인 소개</span>
               </button>
             </div>
+            <button id="btn-title-upload" class="btn btn-glass btn-compact" type="button">
+              <span>📂 로컬 PNG/WebP 이미지 드롭·테스트</span>
+            </button>
           </div>
         </div>
 
@@ -99,6 +108,7 @@
           <button id="btn-hud-log" class="hud-btn" type="button" title="대화 기록">☰ 기록</button>
           <button id="btn-hud-auto" class="hud-btn" type="button" title="자동 진행">▷ 자동</button>
           <button id="btn-hud-hide" class="hud-btn" type="button" title="UI 숨기기 (H)">◎ 감상</button>
+          <button id="btn-hud-upload" class="hud-btn" type="button" title="로컬 이미지 테스트">📂 에셋</button>
           <button id="btn-hud-gallery" class="hud-btn" type="button" title="갤러리">🖼 갤러리</button>
           <button id="btn-hud-title" class="hud-btn" type="button" title="타이틀로">⌂</button>
         </nav>
@@ -110,7 +120,7 @@
       <!-- Choice Container -->
       <div id="choice-container" class="choice-container is-hidden" role="group" aria-label="선택지"></div>
 
-      <!-- Dialogue Box with Airy Anime Bottom Gradient -->
+      <!-- Dialogue Box -->
       <div id="dialogue-wrapper" class="dialogue-wrapper">
         <div id="speaker-row" class="speaker-row is-hidden">
           <div id="speaker-badge" class="speaker-badge">
@@ -199,6 +209,34 @@
       <div id="lightbox-caption" class="lightbox-caption"></div>
       <button id="btn-lightbox-close" class="lightbox-close" type="button">✕ 닫기</button>
     </div>
+
+    <!-- Drag-and-Drop Fullscreen Guide Overlay -->
+    <div id="drop-overlay" class="drop-overlay is-hidden" aria-hidden="true">
+      <div class="drop-overlay-box">
+        <div class="drop-overlay-icon">🖼</div>
+        <h3>PNG / WebP 일러스트를 여기에 놓으세요</h3>
+        <p>
+          <code>hana_smile.webp</code>, <code>campus_gate.png</code>처럼 규칙에 맞는 파일명은 자동 매칭되며,<br />
+          일반 파일명도 드롭 직후 현재 스테이지 슬롯에 즉시 적용할 수 있습니다.
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Slot Assignment Bar for Arbitrary Filenames -->
+    <div id="drop-assign-bar" class="drop-assign-bar is-hidden" role="dialog" aria-label="이미지 슬롯 지정">
+      <img id="drop-assign-thumb" class="drop-assign-thumb" alt="미리보기" />
+      <div class="drop-assign-content">
+        <strong id="drop-assign-title">이미지 적용 위치 선택</strong>
+        <div id="drop-assign-quick-btns" class="drop-assign-quick-btns"></div>
+        <div class="drop-assign-manual">
+          <select id="drop-assign-select" class="director-select" aria-label="슬롯 수동 선택"></select>
+          <button id="btn-drop-assign-apply" class="hud-btn is-active" type="button">적용</button>
+          <button id="btn-drop-assign-close" class="hud-btn" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <input id="local-asset-file-input" type="file" accept="image/*" multiple class="is-hidden" />
   </div>
 
   <script type="module" src="./src/main.js"></script>

@@ -1,23 +1,33 @@
 import { GameState } from './engine/state.js';
 import { StageController } from './visual/stageController.js';
+import { localAssetStore } from './visual/localAssetStore.js';
 import { VNEngine } from './engine/vnEngine.js';
 import { TitleView } from './ui/titleView.js';
 import { GalleryView } from './ui/galleryView.js';
 import { HeroineModal } from './ui/heroineModal.js';
+import { DropPreviewController } from './ui/dropPreviewController.js';
 
-function bootstrap() {
+async function bootstrap() {
+  await localAssetStore.hydrate();
+
   const state = new GameState();
   const stage = new StageController();
   const heroineModal = new HeroineModal({ state });
 
   let titleView = null;
   let vnEngine = null;
+  let dropPreview = null;
 
   const galleryView = new GalleryView({
     state,
     onClose: (returnTarget) => {
       if (returnTarget === 'title') {
         titleView.show();
+      }
+    },
+    onPickLocalAsset: (slotKey) => {
+      if (dropPreview) {
+        dropPreview.openFilePicker(slotKey);
       }
     }
   });
@@ -40,6 +50,20 @@ function bootstrap() {
     onContinue: () => vnEngine.start(false),
     onOpenGallery: (from) => galleryView.open(from),
     onOpenCast: () => heroineModal.open()
+  });
+
+  dropPreview = new DropPreviewController({
+    stage,
+    titleView,
+    vnEngine,
+    galleryView
+  });
+
+  document.getElementById('btn-title-upload')?.addEventListener('click', () => {
+    dropPreview.openFilePicker();
+  });
+  document.getElementById('btn-hud-upload')?.addEventListener('click', () => {
+    dropPreview.openFilePicker();
   });
 
   // Global keyboard shortcuts for visual novel comfort
@@ -79,7 +103,7 @@ function bootstrap() {
     }
   });
 
-  titleView.show();
+  await titleView.show();
 }
 
 bootstrap();
