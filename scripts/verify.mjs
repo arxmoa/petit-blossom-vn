@@ -6,13 +6,15 @@ import { HEROINES, HEROINE_LIST, EXPRESSIONS, getAffectionLevel } from '../src/d
 import { SCENES, SCENE_LIST } from '../src/data/scenes.js';
 import { ENDINGS, ENDING_LIST } from '../src/data/endings.js';
 import { STORY_NODES, STORY_START_NODE, EMOTION_FX_TYPES } from '../src/data/story.js';
-import { createSDHeroineSvg } from '../src/visual/sdCharacterSvg.js';
-import { createSceneSvg, createEndingCgSvg } from '../src/visual/sceneSvg.js';
 import {
   getCharacterAssetCandidates,
   getSceneAssetCandidates,
-  getEndingAssetCandidates
+  getEndingAssetCandidates,
+  loadCharacterVisual,
+  loadSceneVisual,
+  loadEndingVisual
 } from '../src/visual/assetLoader.js';
+import { localAssetStore } from '../src/visual/localAssetStore.js';
 import { buildEmotionFxMarkup } from '../src/visual/stageController.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,35 +25,56 @@ const assert = (cond, msg) => {
   if (!cond) errors.push(msg);
 };
 
-// 1. Required files check
+// 1. Required files & removed geometric SVG check
 const requiredFiles = [
   'index.html',
   'styles/main.css',
   'src/main.js',
+  'src/visual/localAssetStore.js',
+  'src/ui/dropPreviewController.js',
   'assets/art/README.md'
 ];
 for (const rel of requiredFiles) {
   assert(fs.existsSync(path.join(rootDir, rel)), `Missing required file: ${rel}`);
 }
 
-// 2. Heroines & modern anime SD SVG fallback checks
+const removedFiles = [
+  'src/visual/sdCharacterSvg.js',
+  'src/visual/sceneSvg.js'
+];
+for (const rel of removedFiles) {
+  assert(!fs.existsSync(path.join(rootDir, rel)), `Geometric SVG file should stay removed: ${rel}`);
+}
+
+// 2. Heroines & clean placeholder / asset candidate checks
 assert(HEROINE_LIST.length === 6, `Expected 6 heroines, got ${HEROINE_LIST.length}`);
 assert(EXPRESSIONS.length === 6, `Expected 6 expressions, got ${EXPRESSIONS.length}`);
 
 for (const h of HEROINE_LIST) {
   assert(Boolean(SCENES[h.favoriteScene]), `Heroine ${h.id} has invalid favoriteScene: ${h.favoriteScene}`);
+  assert(typeof h.visualNote === 'string' && h.visualNote.length > 0, `Heroine ${h.id} missing visualNote`);
   for (const expr of EXPRESSIONS) {
     const candidates = getCharacterAssetCandidates(h.id, expr);
     assert(
       candidates[0] === `./assets/art/characters/${h.id}_${expr}.webp`,
       `Unexpected character webp path for ${h.id}_${expr}: ${candidates[0]}`
     );
-    const svg = createSDHeroineSvg(h.id, expr);
-    assert(svg.includes('<svg') && svg.includes('</svg>'), `Invalid SD SVG for ${h.id}_${expr}`);
+    const vis = await loadCharacterVisual(h.id, expr);
+    assert(vis.type === 'char-placeholder' || vis.type === 'image', `Unexpected character visual type for ${h.id}_${expr}`);
   }
 }
 
-// 3. Scenes, Anime lightingPreset & Endings SVG fallback checks
+// 3. Local drag-and-drop filename auto-matching check
+const matchChar = localAssetStore.matchFilenameToSlot('hana_smile.webp');
+assert(matchChar && matchChar.key === 'char:hana:smile', 'Failed to match hana_smile.webp');
+const matchBase = localAssetStore.matchFilenameToSlot('sera.png');
+assert(matchBase && matchBase.key === 'char:sera:neutral', 'Failed to match sera.png');
+const matchScene = localAssetStore.matchFilenameToSlot('rooftop_sunset.webp');
+assert(matchScene && matchScene.key === 'scene:rooftop_sunset', 'Failed to match rooftop_sunset.webp');
+const matchEnding = localAssetStore.matchFilenameToSlot('ending_harmony.png');
+assert(matchEnding && matchEnding.key === 'ending:ending_harmony', 'Failed to match ending_harmony.png');
+
+// 4. Scenes, Anime lightingPreset & Endings checks
 const requiredLightingKeys = ['id', 'label', 'godRay', 'bloom', 'vignette', 'charFilter', 'rimColor', 'rimOpacity'];
 for (const scene of SCENE_LIST) {
   const candidates = getSceneAssetCandidates(scene.id);
@@ -65,8 +88,8 @@ for (const scene of SCENE_LIST) {
       assert(scene.lightingPreset[key] !== undefined, `Scene ${scene.id} lightingPreset missing key: ${key}`);
     }
   }
-  const svg = createSceneSvg(scene.id);
-  assert(svg.includes('<svg') && svg.includes('</svg>'), `Invalid scene SVG for ${scene.id}`);
+  const vis = await loadSceneVisual(scene.id);
+  assert(vis.type === 'scene-atmosphere' || vis.type === 'image', `Unexpected scene visual type for ${scene.id}`);
 }
 
 for (const ending of ENDING_LIST) {
@@ -76,11 +99,11 @@ for (const ending of ENDING_LIST) {
     `Unexpected ending webp path for ${ending.id}: ${candidates[0]}`
   );
   assert(Boolean(SCENES[ending.sceneId]), `Ending ${ending.id} references invalid scene: ${ending.sceneId}`);
-  const svg = createEndingCgSvg(ending.id);
-  assert(svg.includes('<svg') && svg.includes('</svg>'), `Invalid ending CG SVG for ${ending.id}`);
+  const vis = await loadEndingVisual(ending.id);
+  assert(vis.type === 'cg-placeholder' || vis.type === 'image', `Unexpected ending visual type for ${ending.id}`);
 }
 
-// 4. Emotion FX builder check
+// 5. Emotion FX builder check
 for (const fxKey of EMOTION_FX_TYPES) {
   const markup = buildEmotionFxMarkup(fxKey, 'center');
   if (fxKey === 'none') {
@@ -90,11 +113,11 @@ for (const fxKey of EMOTION_FX_TYPES) {
   }
 }
 
-// 5. Affection threshold sanity check
+// 6. Affection threshold sanity check
 assert(getAffectionLevel(0) === 1, 'Affection 0 should be Lv.1');
 assert(getAffectionLevel(12) === 5, 'Affection 12 should be Lv.5');
 
-// 6. Story graph, camera & fx schema integrity check
+// 7. Story graph, camera & fx schema integrity check
 assert(Boolean(STORY_NODES[STORY_START_NODE]), `STORY_START_NODE not found: ${STORY_START_NODE}`);
 const validPositions = ['left', 'center', 'right', 'title-right'];
 
@@ -174,7 +197,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('✅ Petit Blossom 2.5D Anime Hybrid VN integrity verification passed!');
+console.log('✅ Petit Blossom Raster-First 2.5D VN integrity verification passed!');
 console.log(
-  `   Heroines: ${HEROINE_LIST.length} | Expressions: ${EXPRESSIONS.length} | Scenes/Presets: ${SCENE_LIST.length} | Endings: ${ENDING_LIST.length} | Story Nodes: ${Object.keys(STORY_NODES).length}`
+  `   Heroines: ${HEROINE_LIST.length} | Expressions: ${EXPRESSIONS.length} | Scenes: ${SCENE_LIST.length} | Endings: ${ENDING_LIST.length} | Story Nodes: ${Object.keys(STORY_NODES).length}`
 );

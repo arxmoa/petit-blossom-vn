@@ -1,7 +1,7 @@
 :root {
   --bg-deep: #120e1c;
-  --glass-airy: rgba(20, 15, 32, 0.56);
-  --glass-strong: rgba(20, 15, 34, 0.76);
+  --glass-airy: rgba(20, 15, 32, 0.58);
+  --glass-strong: rgba(20, 15, 34, 0.78);
   --glass-border: rgba(255, 255, 255, 0.24);
   --glass-highlight: rgba(255, 255, 255, 0.36);
   --text-main: #fff9fd;
@@ -57,6 +57,15 @@ button {
   border: none;
   background: none;
   color: inherit;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffe2ee;
 }
 
 .is-hidden {
@@ -130,7 +139,7 @@ button {
 }
 
 .bg-slot img,
-.bg-slot svg {
+.scene-atmosphere-fallback {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -210,7 +219,7 @@ button {
 }
 
 /* ==========================================================================
-   SD Heroine Character Presentation, Anime Rim-Light Sync & Motion
+   Character Presentation, Anime Rim-Light Sync & Clean Asset Placeholders
    ========================================================================== */
 .char-slot {
   position: absolute;
@@ -295,7 +304,6 @@ button {
   transform-origin: bottom center;
 }
 
-/* Soft anime rim-light aura behind character (works on both raster PNG/WebP and SVG) */
 .char-art-frame::before {
   content: '';
   position: absolute;
@@ -308,8 +316,7 @@ button {
   transition: background 0.8s ease, opacity 0.8s ease;
 }
 
-.char-art-frame img,
-.char-art-frame svg {
+.char-art-frame img {
   max-width: 100%;
   max-height: 100%;
   width: auto;
@@ -332,42 +339,83 @@ button {
   50% { transform: translateY(-5px) scaleY(1.013) rotate(0.45deg); }
 }
 
-/* SVG internal micro-motions */
-.sd-hair-sway {
-  transform-box: fill-box;
-  transform-origin: 50% 15%;
-  animation: sdHairSway 4.8s ease-in-out infinite;
+/* Clean Minimalist Anime Asset Slot Card (shown only when PNG/WebP is not yet added) */
+.char-placeholder-card {
+  width: min(320px, 84%);
+  height: min(440px, 74%);
+  margin-bottom: 14vh;
+  padding: 20px 22px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(165deg, rgba(24, 18, 40, 0.72) 0%, rgba(16, 12, 28, 0.84) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 3px solid var(--slot-accent, var(--accent-pink));
+  backdrop-filter: blur(18px);
+  box-shadow: 0 22px 48px rgba(8, 5, 20, 0.48);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
 }
 
-.sd-accent-sway {
-  transform-box: fill-box;
-  transform-origin: 50% 80%;
-  animation: sdAccentSway 3.4s ease-in-out infinite;
+.char-slot-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
-.sd-sparkle-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: sdPulse 1.8s ease-in-out infinite;
+.char-slot-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--slot-accent, var(--accent-pink));
+  box-shadow: 0 0 10px var(--slot-accent, var(--accent-pink));
 }
 
-@keyframes sdHairSway {
-  0%, 100% { transform: rotate(-1.1deg); }
-  50% { transform: rotate(1.35deg); }
+.char-slot-expr {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--slot-accent, #ffc2d6);
 }
 
-@keyframes sdAccentSway {
-  0%, 100% { transform: rotate(-2.2deg) translateY(0); }
-  50% { transform: rotate(2.4deg) translateY(-1.8px); }
+.char-slot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-@keyframes sdPulse {
-  0%, 100% { transform: scale(0.92); opacity: 0.78; }
-  50% { transform: scale(1.14); opacity: 1; }
+.char-slot-name {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: #ffffff;
+}
+
+.char-slot-role {
+  font-size: 0.84rem;
+  color: var(--text-soft);
+}
+
+.char-slot-note {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.char-slot-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.74rem;
+  color: var(--text-muted);
 }
 
 /* ==========================================================================
-   Layer 4: Independent Emotion FX Overlays (Raster + SVG Compatible)
+   Layer 4: Independent Emotion FX Overlays
    ========================================================================== */
 .fx-anchor {
   position: absolute;
@@ -463,7 +511,7 @@ button {
   100% { transform: scale(1) rotate(4deg); opacity: 1; }
 }
 
-/* Ending CG Layer */
+/* Ending CG Layer & Clean Placeholder */
 .stage-cg-layer {
   inset: 0;
   z-index: 6;
@@ -471,17 +519,176 @@ button {
   animation: cgReveal 1s ease forwards;
 }
 
-.stage-cg-layer img,
-.stage-cg-layer svg {
+.stage-cg-layer img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
+.cg-placeholder-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.cg-placeholder-inner {
+  padding: 26px 32px;
+  border-radius: var(--radius-xl);
+  background: rgba(16, 12, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 3px solid var(--slot-accent, var(--accent-pink));
+  backdrop-filter: blur(18px);
+  text-align: center;
+}
+
+.cg-placeholder-inner .slot-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--slot-accent, #ffd2e4);
+}
+
+.cg-placeholder-inner h3 {
+  margin: 10px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.cg-placeholder-inner p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-soft);
+}
+
 @keyframes cgReveal {
   from { opacity: 0; transform: scale(1.045); }
   to { opacity: 1; transform: scale(1); }
+}
+
+/* ==========================================================================
+   Local Drag-and-Drop Test Overlay & Quick Assign Bar
+   ========================================================================== */
+.local-asset-badge {
+  position: fixed;
+  bottom: 14px;
+  left: 16px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(20, 15, 34, 0.82);
+  border: 1px solid rgba(255, 178, 208, 0.45);
+  backdrop-filter: blur(14px);
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.local-asset-badge button {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 122, 168, 0.28);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(12, 8, 24, 0.82);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.drop-overlay-box {
+  max-width: 540px;
+  padding: 36px 40px;
+  border-radius: var(--radius-xl);
+  background: rgba(28, 20, 46, 0.9);
+  border: 2px dashed var(--accent-pink);
+  text-align: center;
+  box-shadow: var(--shadow-anime);
+}
+
+.drop-overlay-icon {
+  font-size: 2.6rem;
+  margin-bottom: 10px;
+}
+
+.drop-overlay-box h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+}
+
+.drop-overlay-box p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+
+.drop-assign-bar {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  width: min(94vw, 680px);
+  padding: 14px 18px;
+  border-radius: var(--radius-xl);
+  background: rgba(22, 16, 38, 0.94);
+  border: 1px solid rgba(255, 178, 208, 0.55);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-anime);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.drop-assign-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.drop-assign-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drop-assign-content strong {
+  font-size: 0.92rem;
+  color: #ffd0e2;
+}
+
+.drop-assign-quick-btns,
+.drop-assign-manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ==========================================================================
@@ -566,7 +773,7 @@ button {
 .title-actions {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 
 .title-sub-actions {
@@ -587,6 +794,11 @@ button {
   font-size: 0.96rem;
   font-weight: 600;
   transition: transform 0.2s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.btn-compact {
+  padding: 11px 16px;
+  font-size: 0.86rem;
 }
 
 .btn:hover { transform: translateY(-2px); }
@@ -1212,8 +1424,7 @@ button {
   filter: blur(4px);
 }
 
-.studio-backdrop img,
-.studio-backdrop svg {
+.studio-backdrop img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1240,6 +1451,11 @@ button {
   height: 390px;
   width: 320px;
   filter: var(--studio-char-filter, none) drop-shadow(0 0 18px var(--studio-rim-color, rgba(255, 210, 230, 0.45)));
+}
+
+.studio-character-wrap .char-placeholder-card {
+  margin-bottom: 24px;
+  height: 320px;
 }
 
 .studio-fx-wrap {
@@ -1316,11 +1532,6 @@ button {
   border-color: transparent;
 }
 
-.expr-pill:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* Gallery Grid (Scenes & Endings) */
 .cg-grid {
   display: grid;
@@ -1351,12 +1562,24 @@ button {
   overflow: hidden;
 }
 
-.cg-thumb img,
-.cg-thumb svg {
+.cg-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.cg-thumb .cg-placeholder-inner {
+  padding: 12px 16px;
+}
+
+.cg-thumb .cg-placeholder-inner h3 {
+  font-size: 1rem;
+  margin: 6px 0 4px;
+}
+
+.cg-thumb .cg-placeholder-inner p {
+  font-size: 0.72rem;
 }
 
 .cg-locked-overlay {
@@ -1447,12 +1670,24 @@ button {
   overflow: hidden;
 }
 
-.heroine-mini-art img,
-.heroine-mini-art svg {
+.heroine-mini-art img {
   height: 100%;
   width: auto;
   object-fit: contain;
 }
+
+.heroine-mini-art .char-placeholder-card {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+}
+
+.heroine-mini-art .char-slot-name { font-size: 1.25rem; }
+.heroine-mini-art .char-slot-role,
+.heroine-mini-art .char-slot-note,
+.heroine-mini-art .char-slot-footer span { display: none; }
 
 .heroine-card-info h4 {
   margin: 0;
@@ -1530,8 +1765,7 @@ button {
   box-shadow: var(--shadow-anime);
 }
 
-.lightbox-stage img,
-.lightbox-stage svg {
+.lightbox-stage img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1564,8 +1798,6 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .camera-rig,
   .char-art-frame,
-  .sd-hair-sway,
-  .sd-accent-sway,
   .stage-godray,
   .fx-heart,
   .fx-star,
