@@ -1,12 +1,23 @@
 import { HEROINE_LIST, HEROINES, EXPRESSIONS, EXPRESSION_LABELS } from '../data/heroines.js';
 import { SCENE_LIST, SCENES } from '../data/scenes.js';
 import { ENDING_LIST } from '../data/endings.js';
+import { EMOTION_FX_TYPES } from '../data/story.js';
 import {
   loadCharacterVisual,
   loadSceneVisual,
   loadEndingVisual,
   renderVisualInto
 } from '../visual/assetLoader.js';
+import { buildEmotionFxMarkup } from '../visual/stageController.js';
+
+const FX_LABELS = {
+  none: '없음',
+  hearts: '♥ 하트',
+  sparkles: '✦ 반짝임',
+  blushAura: '✿ 홍조 오라',
+  sweat: '💧 땀방울',
+  exclaim: '! 깜짝'
+};
 
 export class GalleryView {
   constructor({ state, onClose }) {
@@ -25,6 +36,9 @@ export class GalleryView {
     this.activeTab = 'heroines';
     this.selectedHeroineId = 'hana';
     this.selectedExpression = 'neutral';
+    this.studioSceneId = 'campus_gate';
+    this.studioCloseup = false;
+    this.studioFx = 'none';
     this.returnTarget = 'title';
 
     this.bindEvents();
@@ -87,13 +101,22 @@ export class GalleryView {
       this.selectedExpression = unlockedExprs[0] || 'neutral';
     }
 
+    const activeScene = SCENES[this.studioSceneId] || SCENES[h.favoriteScene] || SCENE_LIST[0];
+    const preset = activeScene.lightingPreset;
+
     this.bodyEl.innerHTML = `
       <div class="studio-layout">
         <div class="studio-sidebar" id="studio-sidebar"></div>
         <div class="studio-stage-card">
-          <div class="studio-backdrop" id="studio-backdrop"></div>
-          <div class="studio-character-wrap">
-            <div class="char-art-frame" id="studio-char-frame"></div>
+          <div class="studio-viewport">
+            <div class="studio-camera-layer ${this.studioCloseup ? 'is-closeup' : ''}" id="studio-camera-layer">
+              <div class="studio-backdrop" id="studio-backdrop"></div>
+              <div class="studio-lighting-overlay" id="studio-lighting-overlay"></div>
+              <div class="studio-character-wrap">
+                <div class="char-art-frame" id="studio-char-frame"></div>
+              </div>
+              <div class="studio-fx-wrap" id="studio-fx-wrap"></div>
+            </div>
           </div>
           <div class="studio-controls">
             <div>
@@ -102,11 +125,23 @@ export class GalleryView {
               <p style="margin:6px 0 0; font-size:0.86rem; color:var(--text-soft);">${h.profile}</p>
             </div>
             <div class="expr-pills" id="studio-expr-pills"></div>
+            <div class="studio-director-bar">
+              <span class="director-label">배경/조명</span>
+              <select id="studio-scene-select" class="director-select" aria-label="스튜디오 배경 및 조명 프리셋"></select>
+
+              <span class="director-label">감정 FX</span>
+              <select id="studio-fx-select" class="director-select" aria-label="스튜디오 감정 FX"></select>
+
+              <button id="studio-zoom-toggle" class="expr-pill ${this.studioCloseup ? 'is-active' : ''}" type="button">
+                ${this.studioCloseup ? '🔍 클로즈업 1.25x' : '🔍 기본 구도 1.0x'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
     `;
 
+    // Sidebar Heroine Selector
     const sidebar = document.getElementById('studio-sidebar');
     HEROINE_LIST.forEach((item) => {
       const count = (this.state.gallery.expressions[item.id] || []).length;
@@ -120,11 +155,13 @@ export class GalleryView {
       btn.addEventListener('click', () => {
         this.selectedHeroineId = item.id;
         this.selectedExpression = 'neutral';
+        this.studioSceneId = item.favoriteScene;
         this.renderHeroineStudio();
       });
       sidebar.appendChild(btn);
     });
 
+    // Expression Pills
     const exprPills = document.getElementById('studio-expr-pills');
     EXPRESSIONS.forEach((expr) => {
       const unlocked = unlockedExprs.includes(expr);
@@ -140,13 +177,58 @@ export class GalleryView {
       exprPills.appendChild(pill);
     });
 
+    // Director Controls: Scene/Lighting Selector
+    const sceneSelect = document.getElementById('studio-scene-select');
+    SCENE_LIST.forEach((sc) => {
+      const opt = document.createElement('option');
+      opt.value = sc.id;
+      opt.textContent = `${sc.name} (${sc.lightingPreset.label})`;
+      opt.selected = sc.id === activeScene.id;
+      sceneSelect.appendChild(opt);
+    });
+    sceneSelect.addEventListener('change', (e) => {
+      this.studioSceneId = e.target.value;
+      this.renderHeroineStudio();
+    });
+
+    // Director Controls: Emotion FX Selector
+    const fxSelect = document.getElementById('studio-fx-select');
+    EMOTION_FX_TYPES.forEach((fxKey) => {
+      const opt = document.createElement('option');
+      opt.value = fxKey;
+      opt.textContent = FX_LABELS[fxKey] || fxKey;
+      opt.selected = fxKey === this.studioFx;
+      fxSelect.appendChild(opt);
+    });
+    fxSelect.addEventListener('change', (e) => {
+      this.studioFx = e.target.value;
+      this.renderHeroineStudio();
+    });
+
+    // Director Controls: Close-up Toggle
+    document.getElementById('studio-zoom-toggle').addEventListener('click', () => {
+      this.studioCloseup = !this.studioCloseup;
+      this.renderHeroineStudio();
+    });
+
+    // Render 2.5D Studio Visuals + Lighting Sync + Emotion FX
     const backdropEl = document.getElementById('studio-backdrop');
+    const lightingEl = document.getElementById('studio-lighting-overlay');
     const charFrameEl = document.getElementById('studio-char-frame');
+    const fxWrapEl = document.getElementById('studio-fx-wrap');
+
+    if (preset) {
+      lightingEl.style.background = `${preset.godRay}, ${preset.bloom}`;
+      charFrameEl.style.setProperty('--studio-char-filter', preset.charFilter);
+      charFrameEl.style.setProperty('--studio-rim-color', preset.rimColor);
+    }
+    fxWrapEl.innerHTML = buildEmotionFxMarkup(this.studioFx, 'center');
+
     const [sceneVis, charVis] = await Promise.all([
-      loadSceneVisual(h.favoriteScene),
+      loadSceneVisual(activeScene.id),
       loadCharacterVisual(h.id, this.selectedExpression)
     ]);
-    renderVisualInto(backdropEl, sceneVis, SCENES[h.favoriteScene]?.name || '');
+    renderVisualInto(backdropEl, sceneVis, activeScene.name);
     renderVisualInto(charFrameEl, charVis, `${h.name} (${this.selectedExpression})`);
   }
 
@@ -162,7 +244,7 @@ export class GalleryView {
         <div class="cg-thumb"></div>
         <div class="cg-meta">
           <h4>${unlocked ? scene.name : '???'} <small style="color:var(--text-muted)">· ${scene.timeLabel}</small></h4>
-          <p>${unlocked ? scene.description : '스토리에서 해당 장소에 방문하면 해금됩니다.'}</p>
+          <p>${unlocked ? `${scene.description} (${scene.lightingPreset.label})` : '스토리에서 해당 장소에 방문하면 해금됩니다.'}</p>
         </div>
       `;
 

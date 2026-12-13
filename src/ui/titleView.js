@@ -45,6 +45,7 @@ export class TitleView {
 
   async show() {
     this.stage.hideEndingCg();
+    this.stage.resetCamera();
     this.screenEl.classList.remove('is-hidden');
 
     const hasSave = this.state.hasContinueSave();
@@ -63,6 +64,7 @@ export class TitleView {
   }
 
   hide() {
+    this.stage.setEmotionFx(null);
     this.screenEl.classList.add('is-hidden');
   }
 
@@ -89,6 +91,8 @@ export class TitleView {
     this.quoteEl.innerHTML = `<strong style="color:${h.accent}">${h.fullName} · ${h.role}</strong>${h.introLine}`;
 
     await this.stage.setScene(h.favoriteScene);
+    this.stage.setCamera({ zoom: 1.03, panX: 0, panY: 0.5, bgBlur: 1 });
+    this.stage.setEmotionFx({ type: 'sparkles', position: 'title-right' });
     await this.stage.setCharacters([
       { id: h.id, expression: 'smile', position: 'title-right', focus: true, bounce: true }
     ]);

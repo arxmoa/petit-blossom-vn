@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { HEROINES, HEROINE_LIST, EXPRESSIONS, getAffectionLevel } from '../src/data/heroines.js';
 import { SCENES, SCENE_LIST } from '../src/data/scenes.js';
 import { ENDINGS, ENDING_LIST } from '../src/data/endings.js';
-import { STORY_NODES, STORY_START_NODE } from '../src/data/story.js';
+import { STORY_NODES, STORY_START_NODE, EMOTION_FX_TYPES } from '../src/data/story.js';
 import { createSDHeroineSvg } from '../src/visual/sdCharacterSvg.js';
 import { createSceneSvg, createEndingCgSvg } from '../src/visual/sceneSvg.js';
 import {
@@ -13,6 +13,7 @@ import {
   getSceneAssetCandidates,
   getEndingAssetCandidates
 } from '../src/visual/assetLoader.js';
+import { buildEmotionFxMarkup } from '../src/visual/stageController.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -33,7 +34,7 @@ for (const rel of requiredFiles) {
   assert(fs.existsSync(path.join(rootDir, rel)), `Missing required file: ${rel}`);
 }
 
-// 2. Heroines & SD SVG fallback checks
+// 2. Heroines & modern anime SD SVG fallback checks
 assert(HEROINE_LIST.length === 6, `Expected 6 heroines, got ${HEROINE_LIST.length}`);
 assert(EXPRESSIONS.length === 6, `Expected 6 expressions, got ${EXPRESSIONS.length}`);
 
@@ -50,13 +51,20 @@ for (const h of HEROINE_LIST) {
   }
 }
 
-// 3. Scenes & Endings SVG fallback checks
+// 3. Scenes, Anime lightingPreset & Endings SVG fallback checks
+const requiredLightingKeys = ['id', 'label', 'godRay', 'bloom', 'vignette', 'charFilter', 'rimColor', 'rimOpacity'];
 for (const scene of SCENE_LIST) {
   const candidates = getSceneAssetCandidates(scene.id);
   assert(
     candidates[0] === `./assets/art/scenes/${scene.id}.webp`,
     `Unexpected scene webp path for ${scene.id}: ${candidates[0]}`
   );
+  assert(Boolean(scene.lightingPreset), `Scene ${scene.id} is missing lightingPreset`);
+  if (scene.lightingPreset) {
+    for (const key of requiredLightingKeys) {
+      assert(scene.lightingPreset[key] !== undefined, `Scene ${scene.id} lightingPreset missing key: ${key}`);
+    }
+  }
   const svg = createSceneSvg(scene.id);
   assert(svg.includes('<svg') && svg.includes('</svg>'), `Invalid scene SVG for ${scene.id}`);
 }
@@ -72,12 +80,23 @@ for (const ending of ENDING_LIST) {
   assert(svg.includes('<svg') && svg.includes('</svg>'), `Invalid ending CG SVG for ${ending.id}`);
 }
 
-// 4. Affection threshold sanity check
+// 4. Emotion FX builder check
+for (const fxKey of EMOTION_FX_TYPES) {
+  const markup = buildEmotionFxMarkup(fxKey, 'center');
+  if (fxKey === 'none') {
+    assert(markup === '', 'FX "none" should produce empty markup');
+  } else {
+    assert(markup.includes('fx-anchor'), `FX "${fxKey}" did not produce valid overlay markup`);
+  }
+}
+
+// 5. Affection threshold sanity check
 assert(getAffectionLevel(0) === 1, 'Affection 0 should be Lv.1');
 assert(getAffectionLevel(12) === 5, 'Affection 12 should be Lv.5');
 
-// 5. Story graph integrity & reachability check
+// 6. Story graph, camera & fx schema integrity check
 assert(Boolean(STORY_NODES[STORY_START_NODE]), `STORY_START_NODE not found: ${STORY_START_NODE}`);
+const validPositions = ['left', 'center', 'right', 'title-right'];
 
 for (const [id, node] of Object.entries(STORY_NODES)) {
   assert(node.id === id, `Node key "${id}" does not match node.id "${node.id}"`);
@@ -85,6 +104,22 @@ for (const [id, node] of Object.entries(STORY_NODES)) {
 
   if (node.speaker && node.speaker !== 'narrator' && node.speaker !== 'player') {
     assert(Boolean(HEROINES[node.speaker]), `Node "${id}" references invalid speaker "${node.speaker}"`);
+  }
+
+  if (node.camera) {
+    if (node.camera.zoom !== undefined) {
+      assert(typeof node.camera.zoom === 'number' && node.camera.zoom >= 0.8 && node.camera.zoom <= 1.6, `Node "${id}" has out-of-range camera.zoom`);
+    }
+    if (node.camera.bgBlur !== undefined) {
+      assert(typeof node.camera.bgBlur === 'number' && node.camera.bgBlur >= 0 && node.camera.bgBlur <= 16, `Node "${id}" has out-of-range camera.bgBlur`);
+    }
+  }
+
+  if (node.fx) {
+    assert(EMOTION_FX_TYPES.includes(node.fx.type), `Node "${id}" uses invalid fx.type "${node.fx.type}"`);
+    if (node.fx.position) {
+      assert(validPositions.includes(node.fx.position), `Node "${id}" uses invalid fx.position "${node.fx.position}"`);
+    }
   }
 
   for (const ch of node.characters || []) {
@@ -139,7 +174,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log('✅ Petit Blossom VN integrity verification passed!');
+console.log('✅ Petit Blossom 2.5D Anime Hybrid VN integrity verification passed!');
 console.log(
-  `   Heroines: ${HEROINE_LIST.length} | Expressions: ${EXPRESSIONS.length} | Scenes: ${SCENE_LIST.length} | Endings: ${ENDING_LIST.length} | Story Nodes: ${Object.keys(STORY_NODES).length}`
+  `   Heroines: ${HEROINE_LIST.length} | Expressions: ${EXPRESSIONS.length} | Scenes/Presets: ${SCENE_LIST.length} | Endings: ${ENDING_LIST.length} | Story Nodes: ${Object.keys(STORY_NODES).length}`
 );

@@ -84,6 +84,8 @@ export class VNEngine {
     });
     document.getElementById('btn-hud-title').addEventListener('click', () => {
       this.stopTimers();
+      this.stage.resetCamera();
+      this.stage.setEmotionFx(null);
       this.onReturnTitle();
     });
 
@@ -99,6 +101,8 @@ export class VNEngine {
     });
     document.getElementById('btn-ending-title').addEventListener('click', () => {
       this.stage.hideEndingCg();
+      this.stage.resetCamera();
+      this.stage.setEmotionFx(null);
       this.screenEnding.classList.add('is-hidden');
       this.onReturnTitle();
     });
@@ -108,6 +112,8 @@ export class VNEngine {
     this.stopTimers();
     this.setUiHidden(false);
     this.stage.hideEndingCg();
+    this.stage.resetCamera();
+    this.stage.setEmotionFx(null);
     this.screenEnding.classList.add('is-hidden');
     this.screenVn.classList.remove('is-hidden');
 
@@ -140,12 +146,17 @@ export class VNEngine {
     }
     await this.stage.setCharacters(chars);
 
-    // Speaker Header
+    // Apply 2.5D Cinematic Camera & Independent Emotion FX
+    this.stage.setCamera(node.camera || { zoom: 1, panX: 0, panY: 0, bgBlur: 0 });
+    this.stage.setEmotionFx(node.fx || null);
+
+    // Speaker Header & Accent Sync
     if (node.speaker && HEROINES[node.speaker]) {
       const h = HEROINES[node.speaker];
       const lv = this.state.getAffectionLevel(h.id);
       this.speakerRow.classList.remove('is-hidden');
       this.speakerBadge.style.setProperty('--speaker-accent', h.accent);
+      this.dialogueBox.style.setProperty('--dialogue-accent', h.accent);
       this.speakerName.textContent = h.name;
       this.speakerRole.textContent = h.role;
       this.speakerAffection.classList.remove('is-hidden');
@@ -154,6 +165,7 @@ export class VNEngine {
     } else {
       this.speakerRow.classList.add('is-hidden');
       this.speakerAffection.classList.add('is-hidden');
+      this.dialogueBox.style.setProperty('--dialogue-accent', 'rgba(255, 255, 255, 0.28)');
       this.state.pushBacklog('내레이션', node.text);
     }
 
@@ -210,7 +222,7 @@ export class VNEngine {
       return;
     }
     if (this.currentNode.choices && this.currentNode.choices.length > 0) {
-      return; // Wait for choice click
+      return;
     }
 
     if (this.currentNode.forceEnding) {
