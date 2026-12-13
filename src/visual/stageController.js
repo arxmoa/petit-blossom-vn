@@ -86,11 +86,11 @@ class ForegroundAtmosphereCanvas {
   }
 
   createParticle(randomY = false) {
-    const isBokeh = Math.random() < 0.28;
+    const isBokeh = Math.random() < 0.32;
     return {
       x: Math.random() * (this.width || 1280),
       y: randomY ? Math.random() * (this.height || 720) : -30,
-      r: isBokeh ? 14 + Math.random() * 24 : 4 + Math.random() * 6,
+      r: isBokeh ? 14 + Math.random() * 26 : 4 + Math.random() * 6,
       vx: (Math.random() - 0.35) * (this.mode === 'petal' ? 0.9 : 0.45),
       vy: this.mode === 'lantern'
         ? -(0.3 + Math.random() * 0.55)
@@ -167,7 +167,6 @@ class ForegroundAtmosphereCanvas {
         ctx.arc(0, 0, p.r * 0.48, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // Sakura petal
         ctx.fillStyle = `rgba(255, 188, 216, ${p.alpha})`;
         ctx.beginPath();
         ctx.ellipse(0, 0, p.r, p.r * 0.56, 0, 0, Math.PI * 2);
@@ -188,6 +187,8 @@ export class StageController {
     ];
     this.activeBgIndex = 0;
     this.currentSceneId = null;
+    this.currentCharacters = [];
+    this.currentEnding = null;
 
     this.godrayEl = document.getElementById('stage-godray');
     this.bloomEl = document.getElementById('stage-bloom');
@@ -262,9 +263,9 @@ export class StageController {
     this.fxLayerEl.innerHTML = buildEmotionFxMarkup(fx.type, fx.position || 'center');
   }
 
-  async setScene(sceneId) {
+  async setScene(sceneId, forceReload = false) {
     const scene = SCENES[sceneId] || SCENES.campus_gate;
-    if (this.currentSceneId === scene.id) return;
+    if (!forceReload && this.currentSceneId === scene.id) return;
     this.currentSceneId = scene.id;
 
     const nextIdx = this.activeBgIndex === 0 ? 1 : 0;
@@ -278,7 +279,6 @@ export class StageController {
     prevSlot.classList.remove('is-active');
     this.activeBgIndex = nextIdx;
 
-    // Apply Anime Lighting Preset & Sync Character Rim-Light
     const preset = scene.lightingPreset;
     if (preset) {
       this.godrayEl.style.background = preset.godRay;
@@ -292,7 +292,8 @@ export class StageController {
     this.fgCanvas.setMode(scene.particleType);
   }
 
-  async setCharacters(characters = []) {
+  async setCharacters(characters = [], forceReload = false) {
+    this.currentCharacters = characters;
     const incomingIds = new Set(characters.map((c) => c.id));
 
     for (const [id, slot] of this.renderedChars.entries()) {
@@ -329,11 +330,12 @@ export class StageController {
       }
 
       const prevExpr = slot.dataset.expression;
-      if (isNew || prevExpr !== ch.expression) {
+      if (isNew || forceReload || prevExpr !== ch.expression) {
         slot.dataset.expression = ch.expression;
         const frame = slot.querySelector('.char-art-frame');
         const visual = await loadCharacterVisual(ch.id, ch.expression);
         const heroine = HEROINES[ch.id];
+        frame.classList.toggle('is-placeholder-mode', visual.type !== 'image');
         renderVisualInto(frame, visual, `${heroine ? heroine.name : ch.id} (${ch.expression})`);
         frame.classList.remove('char-expression-fade');
         void frame.offsetWidth;
@@ -348,11 +350,13 @@ export class StageController {
   }
 
   clearCharacters() {
+    this.currentCharacters = [];
     this.charLayerEl.innerHTML = '';
     this.renderedChars.clear();
   }
 
   async showEndingCg(endingId, title = '') {
+    this.currentEnding = { endingId, title };
     this.resetCamera();
     this.setEmotionFx(null);
     const visual = await loadEndingVisual(endingId);
@@ -361,7 +365,20 @@ export class StageController {
   }
 
   hideEndingCg() {
+    this.currentEnding = null;
     this.cgLayerEl.classList.add('is-hidden');
     this.cgLayerEl.innerHTML = '';
+  }
+
+  async refreshCurrentStage() {
+    if (this.currentSceneId) {
+      await this.setScene(this.currentSceneId, true);
+    }
+    if (this.currentCharacters.length > 0) {
+      await this.setCharacters(this.currentCharacters, true);
+    }
+    if (this.currentEnding) {
+      await this.showEndingCg(this.currentEnding.endingId, this.currentEnding.title);
+    }
   }
 }
