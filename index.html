@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petit Blossom — SD 미소녀 비주얼 노벨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Layered Visual Novel Stage (always mounted for seamless visual continuity) -->
+    <main id="stage" class="vn-stage" aria-label="비주얼 노벨 스테이지">
+      <!-- Layer 1: Background Scene -->
+      <div id="stage-bg-layer" class="stage-layer stage-bg-layer" data-parallax="0.35">
+        <div id="bg-slot-a" class="bg-slot is-active"></div>
+        <div id="bg-slot-b" class="bg-slot"></div>
+      </div>
+
+      <!-- Layer 2: Atmosphere, Lighting, Vignette & Ambient Particles -->
+      <div id="stage-atmosphere" class="stage-layer stage-atmosphere" data-parallax="0.55">
+        <div id="stage-lighting" class="stage-lighting"></div>
+        <div id="stage-particles" class="stage-particles" aria-hidden="true"></div>
+        <div class="stage-vignette"></div>
+      </div>
+
+      <!-- Layer 3: SD Heroine Character Stage -->
+      <div id="stage-character-layer" class="stage-layer stage-character-layer" data-parallax="1.0">
+        <!-- Dynamically populated character slots -->
+      </div>
+
+      <!-- Layer 4: Ending CG Showcase Layer (shown on endings) -->
+      <div id="stage-cg-layer" class="stage-layer stage-cg-layer is-hidden"></div>
+    </main>
+
+    <!-- Screen 1: Title Overlay -->
+    <section id="screen-title" class="screen-overlay screen-title">
+      <div class="title-layout">
+        <div class="title-hero-card">
+          <div class="title-badge">SD BISHOUJO VISUAL NOVEL</div>
+          <h1 class="title-logo">Petit Blossom</h1>
+          <p class="title-subtitle">
+            벚꽃 흩날리는 학원의 사계절, 6명의 작은 별들과 나누는 선택지 연애 이야기
+          </p>
+
+          <div class="title-actions">
+            <button id="btn-continue" class="btn btn-primary is-hidden" type="button">
+              <span class="btn-icon">▶</span>
+              <span>이어하기</span>
+              <small id="continue-meta" class="btn-meta"></small>
+            </button>
+            <button id="btn-new-game" class="btn btn-primary" type="button">
+              <span class="btn-icon">✿</span>
+              <span>새 이야기 시작</span>
+            </button>
+            <div class="title-sub-actions">
+              <button id="btn-title-gallery" class="btn btn-glass" type="button">
+                <span>🖼 갤러리</span>
+                <small id="title-gallery-count" class="pill-count">0%</small>
+              </button>
+              <button id="btn-title-cast" class="btn btn-glass" type="button">
+                <span>♡ 히로인 소개</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-spotlight-panel">
+          <div id="title-heroine-tabs" class="heroine-dot-tabs" role="tablist" aria-label="히로인 미리보기"></div>
+          <div id="title-heroine-quote" class="title-quote-bubble"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: In-Game VN HUD & Dialogue Overlay -->
+    <section id="screen-vn" class="screen-overlay screen-vn is-hidden">
+      <!-- Top Floating HUD -->
+      <header class="vn-top-hud">
+        <div class="vn-location-pill">
+          <span id="hud-chapter" class="hud-chapter">PROLOGUE</span>
+          <span class="hud-divider">·</span>
+          <span id="hud-time" class="hud-time">아침</span>
+          <span class="hud-divider">·</span>
+          <span id="hud-scene-name" class="hud-scene-name">벚꽃 교문</span>
+        </div>
+
+        <nav class="vn-hud-actions" aria-label="게임 메뉴">
+          <button id="btn-hud-heroines" class="hud-btn" type="button" title="히로인 호감도">♡ 인연</button>
+          <button id="btn-hud-log" class="hud-btn" type="button" title="대화 기록">☰ 기록</button>
+          <button id="btn-hud-auto" class="hud-btn" type="button" title="자동 진행">▷ 자동</button>
+          <button id="btn-hud-hide" class="hud-btn" type="button" title="UI 숨기기 (H)">◎ 감상</button>
+          <button id="btn-hud-gallery" class="hud-btn" type="button" title="갤러리">🖼 갤러리</button>
+          <button id="btn-hud-title" class="hud-btn" type="button" title="타이틀로">⌂</button>
+        </nav>
+      </header>
+
+      <!-- Affection Toast -->
+      <div id="affection-toast" class="affection-toast is-hidden" role="status" aria-live="polite"></div>
+
+      <!-- Choice Container -->
+      <div id="choice-container" class="choice-container is-hidden" role="group" aria-label="선택지"></div>
+
+      <!-- Dialogue Box -->
+      <div id="dialogue-wrapper" class="dialogue-wrapper">
+        <div id="speaker-row" class="speaker-row is-hidden">
+          <div id="speaker-badge" class="speaker-badge">
+            <span id="speaker-name" class="speaker-name"></span>
+            <span id="speaker-role" class="speaker-role"></span>
+          </div>
+          <div id="speaker-affection" class="speaker-affection is-hidden"></div>
+        </div>
+
+        <div id="dialogue-box" class="dialogue-box" role="button" tabindex="0" aria-label="다음 대사로 진행">
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <span id="dialogue-next-indicator" class="next-indicator" aria-hidden="true">▾</span>
+        </div>
+      </div>
+
+      <!-- Restore UI floating button when hidden -->
+      <button id="btn-restore-ui" class="restore-ui-btn is-hidden" type="button">
+        UI 다시 보기 (H)
+      </button>
+    </section>
+
+    <!-- Screen 3: Ending Overlay -->
+    <section id="screen-ending" class="screen-overlay screen-ending is-hidden">
+      <div class="ending-top-bar">
+        <span id="ending-type-badge" class="ending-type-badge">TRUE ENDING</span>
+        <button id="btn-ending-toggle-ui" class="hud-btn" type="button">◎ CG만 감상</button>
+      </div>
+      <div id="ending-card" class="ending-card">
+        <h2 id="ending-title" class="ending-title"></h2>
+        <p id="ending-subtitle" class="ending-subtitle"></p>
+        <blockquote id="ending-quote" class="ending-quote"></blockquote>
+        <div class="ending-actions">
+          <button id="btn-ending-gallery" class="btn btn-primary" type="button">🖼 갤러리에서 보기</button>
+          <button id="btn-ending-replay" class="btn btn-glass" type="button">✿ 새 이야기 시작</button>
+          <button id="btn-ending-title" class="btn btn-glass" type="button">⌂ 타이틀로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: Gallery Modal / View -->
+    <section id="screen-gallery" class="screen-overlay screen-gallery is-hidden" aria-label="일러스트 및 엔딩 갤러리">
+      <div class="gallery-shell">
+        <header class="gallery-header">
+          <div>
+            <h2 class="gallery-title">일러스트 &amp; 엔딩 갤러리</h2>
+            <p id="gallery-progress" class="gallery-progress"></p>
+          </div>
+          <div class="gallery-tabs" role="tablist">
+            <button class="gallery-tab is-active" data-tab="heroines" type="button">SD 히로인 표정</button>
+            <button class="gallery-tab" data-tab="scenes" type="button">배경 씬</button>
+            <button class="gallery-tab" data-tab="endings" type="button">엔딩 CG</button>
+          </div>
+          <button id="btn-gallery-close" class="hud-btn" type="button">✕ 닫기</button>
+        </header>
+
+        <div id="gallery-body" class="gallery-body"></div>
+      </div>
+    </section>
+
+    <!-- Modal: Heroine Affection & Profiles -->
+    <div id="modal-heroines" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="히로인 인연 정보">
+      <div class="modal-panel modal-wide">
+        <header class="modal-header">
+          <h3>히로인 인연 &amp; 호감도</h3>
+          <button id="btn-heroines-close" class="hud-btn" type="button">✕</button>
+        </header>
+        <div id="heroine-cards-grid" class="heroine-cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- Modal: Dialogue Backlog -->
+    <div id="modal-backlog" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="대화 기록">
+      <div class="modal-panel">
+        <header class="modal-header">
+          <h3>대화 기록</h3>
+          <button id="btn-backlog-close" class="hud-btn" type="button">✕</button>
+        </header>
+        <div id="backlog-list" class="backlog-list"></div>
+      </div>
+    </div>
+
+    <!-- Lightbox for full-screen artwork viewing in Gallery -->
+    <div id="gallery-lightbox" class="lightbox is-hidden" role="dialog" aria-modal="true" aria-label="아트워크 크게 보기">
+      <div id="lightbox-stage" class="lightbox-stage"></div>
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+      <button id="btn-lightbox-close" class="lightbox-close" type="button">✕ 닫기</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
